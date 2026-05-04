@@ -1,0 +1,20 @@
+{
+  "name": "line-mini-order-system",
+  "version": "1.0.0",
+  "description": "Mini order system for LINE Messaging API with cart, PromptPay QR, admin products, and daily sales report.",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@line/bot-sdk": "^9.8.0",
+    "@supabase/supabase-js": "^2.45.4",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
