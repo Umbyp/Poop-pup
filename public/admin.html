@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini Order Admin</title>
+    <link rel="stylesheet" href="/admin/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">LINE Mini Order</p>
+          <h1>จัดการร้านค้า</h1>
+        </div>
+        <div class="login">
+          <input id="password" type="password" placeholder="รหัสหลังบ้าน" />
+          <button id="savePassword">เข้าสู่ระบบ</button>
+        </div>
+      </section>
+
+      <section class="metrics">
+        <article>
+          <span>ยอดขายวันนี้</span>
+          <strong id="todayRevenue">฿0</strong>
+        </article>
+        <article>
+          <span>ออเดอร์วันนี้</span>
+          <strong id="todayOrders">0</strong>
+        </article>
+        <article>
+          <span>สินค้าทั้งหมด</span>
+          <strong id="productCount">0</strong>
+        </article>
+      </section>
+
+      <section class="grid">
+        <form id="productForm" class="panel">
+          <h2>เพิ่ม/แก้ไขสินค้า</h2>
+          <input id="productId" type="hidden" />
+          <label>ชื่อสินค้า<input id="name" required placeholder="เช่น ชาไทยเย็น" /></label>
+          <label>รายละเอียด<textarea id="description" rows="3" placeholder="คำอธิบายสั้น ๆ"></textarea></label>
+          <label>ราคา<input id="price" type="number" min="1" required placeholder="45" /></label>
+          <label>รูปสินค้า URL<input id="imageUrl" placeholder="https://..." /></label>
+          <label class="check"><input id="active" type="checkbox" checked /> เปิดขาย</label>
+          <button type="submit">บันทึกสินค้า</button>
+        </form>
+
+        <section class="panel">
+          <div class="panelHead">
+            <h2>สินค้าในร้าน</h2>
+            <button id="resetForm" class="ghost">ล้างฟอร์ม</button>
+          </div>
+          <div id="products" class="list"></div>
+        </section>
+      </section>
+
+      <section class="panel">
+        <div class="panelHead">
+          <h2>ออเดอร์ล่าสุด</h2>
+          <input id="reportDate" type="date" />
+        </div>
+        <div id="orders" class="orders"></div>
+      </section>
+    </main>
+
+    <template id="productTemplate">
+      <article class="product">
+        <img alt="" />
+        <div>
+          <strong></strong>
+          <p></p>
+          <span></span>
+        </div>
+        <button class="ghost edit">แก้ไข</button>
+        <button class="danger delete">ลบ</button>
+      </article>
+    </template>
+
+    <script src="/admin/admin.js"></script>
+  </body>
+</html>
