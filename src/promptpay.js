@@ -15,21 +15,26 @@ function crc16ccitt(payload) {
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
-function normalizePromptPayId(id) {
+function normalizePromptPayTarget(id) {
   const digits = String(id || "").replace(/\D/g, "");
   if (digits.length === 10 && digits.startsWith("0")) {
-    return `0066${digits.slice(1)}`;
+    return {
+      type: "01",
+      value: `0066${digits.slice(1)}`
+    };
   }
   if (digits.length === 13) {
-    return digits;
+    return {
+      type: "02",
+      value: digits
+    };
   }
   throw new Error("SHOP_PROMPTPAY_ID must be a 10-digit phone number or 13-digit citizen/tax id.");
 }
 
 function createPromptPayPayload(promptPayId, amount) {
-  const target = normalizePromptPayId(promptPayId);
-  const targetType = target.length === 13 ? "02" : "01";
-  const merchantInfo = tlv("00", "A000000677010111") + tlv(targetType, target);
+  const target = normalizePromptPayTarget(promptPayId);
+  const merchantInfo = tlv("00", "A000000677010111") + tlv(target.type, target.value);
   const amountText = Number(amount || 0).toFixed(2);
 
   const payloadWithoutCrc =
