@@ -26,6 +26,7 @@ function productBubble(product) {
     footer: {
       type: "box",
       layout: "vertical",
+      spacing: "sm",
       contents: [
         {
           type: "button",
@@ -62,7 +63,7 @@ function cartText(cart) {
     return "ตะกร้ายังว่างอยู่ครับ พิมพ์ “ดูสินค้า” เพื่อเลือกสินค้าได้เลย";
   }
   const lines = cart.items.map((item) => `- ${item.name} x${item.quantity} = ${money(item.subtotal)}`);
-  return [`ตะกร้าของคุณ`, ...lines, `รวมทั้งหมด ${money(cart.total)}`, "", "พิมพ์ “สั่งซื้อ” เพื่อรับสรุปบิลและ QR PromptPay"].join("\n");
+  return ["ตะกร้าของคุณ", ...lines, `รวมทั้งหมด ${money(cart.total)}`, "", "พิมพ์ “สั่งซื้อ” เพื่อรับสรุปบิลและ QR PromptPay"].join("\n");
 }
 
 function orderSummaryText(order) {
@@ -74,11 +75,13 @@ function helpText(shopName) {
   return [
     `ยินดีต้อนรับสู่ ${shopName}`,
     "",
-    "พิมพ์คำสั่งเหล่านี้ได้เลย:",
-    "- ดูสินค้า",
+    "พิมพ์หรือกดคำสั่งเหล่านี้ได้เลย:",
+    "- ดูสินค้า / เมนู",
     "- ตะกร้า",
     "- สั่งซื้อ",
-    "- ล้างตะกร้า"
+    "- ล้างตะกร้า",
+    "",
+    "หลังเลือกสินค้าแล้ว กด “เพิ่มลงตะกร้า” จากการ์ดสินค้าได้ทันทีครับ"
   ].join("\n");
 }
 

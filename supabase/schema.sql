@@ -43,9 +43,21 @@ create table if not exists order_items (
   created_at timestamptz not null default now()
 );
 
+create table if not exists shop_settings (
+  id text primary key default 'main',
+  shop_name text not null default 'ร้านของฉัน',
+  promptpay_id text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create index if not exists idx_orders_created_at on orders(created_at desc);
 create index if not exists idx_cart_items_cart_id on cart_items(cart_id);
 create index if not exists idx_order_items_order_id on order_items(order_id);
+
+insert into shop_settings (id, shop_name, promptpay_id)
+values ('main', 'Poop-pup shop', '0633272166')
+on conflict (id) do nothing;
 
 insert into products (id, name, description, price, image_url, active)
 values

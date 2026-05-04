@@ -12,7 +12,10 @@ const {
   getDailySales,
   getOrders,
   getProducts,
+  getShopSettings,
   removeProduct,
+  updateShopSettings,
+  uploadProductImage,
   upsertProduct
 } = require("./db");
 const { createPromptPayPayload } = require("./promptpay");
@@ -32,16 +35,16 @@ const client = new line.messagingApi.MessagingApiClient({
 
 app.use("/admin", express.static("public"));
 
+app.get(["/admin", "/admin/"], (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "public", "admin.html"));
+});
+
 app.get("/", (req, res) => {
   res.redirect("/admin");
 });
 
 app.get("/health", (req, res) => {
   res.json({ ok: true, shopName });
-});
-
-app.get(["/admin", "/admin/"], (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "public", "admin.html"));
 });
 
 app.post("/webhook", line.middleware(lineConfig), async (req, res) => {
@@ -53,7 +56,6 @@ app.post("/webhook", line.middleware(lineConfig), async (req, res) => {
     res.status(200).end();
   }
 });
-
 
 app.use(express.json());
 
@@ -78,6 +80,29 @@ app.post("/api/products", requireAdmin, async (req, res) => {
   }
 });
 
+app.post("/api/uploads/product-image", requireAdmin, express.raw({ type: "application/octet-stream", limit: "5mb" }), async (req, res) => {
+  try {
+    res.json(await uploadProductImage({
+      buffer: req.body,
+      mimetype: req.header("x-file-type")
+    }));
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.get("/api/settings", requireAdmin, async (req, res) => {
+  res.json(await getShopSettings());
+});
+
+app.post("/api/settings", requireAdmin, async (req, res) => {
+  try {
+    res.json(await updateShopSettings(req.body));
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 app.delete("/api/products/:id", requireAdmin, async (req, res) => {
   await removeProduct(req.params.id);
   res.json({ ok: true });
@@ -94,7 +119,8 @@ app.get("/api/reports/daily", requireAdmin, async (req, res) => {
 app.get("/api/qr", async (req, res) => {
   try {
     const amount = Number(req.query.amount || 0);
-    const payload = createPromptPayPayload(process.env.SHOP_PROMPTPAY_ID, amount);
+    const settings = await getShopSettings();
+    const payload = createPromptPayPayload(settings.promptpayId || process.env.SHOP_PROMPTPAY_ID, amount);
     const png = await QRCode.toBuffer(payload, { type: "png", width: 720, margin: 2 });
     res.type("png").send(png);
   } catch (error) {
@@ -103,6 +129,9 @@ app.get("/api/qr", async (req, res) => {
 });
 
 async function handleEvent(event) {
+  if (event.type === "follow") {
+    return handleFollow(event);
+  }
   if (event.type === "message" && event.message.type === "text") {
     return handleText(event);
   }
@@ -112,15 +141,29 @@ async function handleEvent(event) {
   return null;
 }
 
+async function handleFollow(event) {
+  const products = await getProducts();
+  const settings = await getShopSettings();
+  return client.replyMessage({
+    replyToken: event.replyToken,
+    messages: [{ type: "text", text: helpText(settings.shopName || shopName) }, productsFlex(products)]
+  });
+}
+
 async function handleText(event) {
   const text = event.message.text.trim().toLowerCase();
   const userId = event.source.userId;
 
-  if (["ดูสินค้า", "สินค้า", "menu", "shop"].includes(text)) {
+  if (["ดูสินค้า", "สินค้า", "เมนู", "menu", "shop"].includes(text)) {
     return client.replyMessage({
       replyToken: event.replyToken,
       messages: [productsFlex(await getProducts())]
     });
+  }
+
+  if (["วิธีสั่ง", "รายละเอียด", "help"].includes(text)) {
+    const settings = await getShopSettings();
+    return replyText(event.replyToken, helpText(settings.shopName || shopName));
   }
 
   if (["ตะกร้า", "cart"].includes(text)) {
@@ -142,7 +185,8 @@ async function handleText(event) {
     return replyText(event.replyToken, `รายงานวันนี้\nออเดอร์ ${report.orderCount} รายการ\nยอดขาย ${money(report.revenue)}`);
   }
 
-  return replyText(event.replyToken, helpText(shopName));
+  const settings = await getShopSettings();
+  return replyText(event.replyToken, helpText(settings.shopName || shopName));
 }
 
 async function handlePostback(event) {

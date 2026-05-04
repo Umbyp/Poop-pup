@@ -11,6 +11,7 @@ if (!supabaseUrl || !serviceRoleKey) {
 const supabase = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false }
 });
+const imageBucket = process.env.SUPABASE_IMAGE_BUCKET || "product-images";
 
 function uid(prefix) {
   return `${prefix}_${crypto.randomBytes(6).toString("hex")}`;
@@ -47,6 +48,85 @@ function toOrder(row) {
 
 function throwIfError(error) {
   if (error) throw new Error(error.message);
+}
+
+function defaultShopSettings() {
+  return {
+    id: "main",
+    shopName: process.env.SHOP_NAME || "ร้านของฉัน",
+    promptpayId: process.env.SHOP_PROMPTPAY_ID || ""
+  };
+}
+
+function toShopSettings(row) {
+  return {
+    id: row.id,
+    shopName: row.shop_name,
+    promptpayId: row.promptpay_id || ""
+  };
+}
+
+async function getShopSettings() {
+  const { data, error } = await supabase.from("shop_settings").select("*").eq("id", "main").maybeSingle();
+  if (error) {
+    console.warn("Shop settings table is not ready, using environment fallback:", error.message);
+    return defaultShopSettings();
+  }
+  return data ? toShopSettings(data) : defaultShopSettings();
+}
+
+async function updateShopSettings(settings) {
+  const next = {
+    id: "main",
+    shop_name: String(settings.shopName || "").trim() || "ร้านของฉัน",
+    promptpay_id: String(settings.promptpayId || "").replace(/\D/g, "")
+  };
+
+  if (!next.promptpay_id) {
+    throw new Error("PromptPay ID is required.");
+  }
+
+  const { data, error } = await supabase.from("shop_settings").upsert(next).select().single();
+  throwIfError(error);
+  return toShopSettings(data);
+}
+
+async function ensureImageBucket() {
+  const { data, error } = await supabase.storage.listBuckets();
+  throwIfError(error);
+  const exists = data.some((bucket) => bucket.name === imageBucket);
+  if (exists) return;
+
+  const created = await supabase.storage.createBucket(imageBucket, {
+    public: true,
+    fileSizeLimit: 5 * 1024 * 1024,
+    allowedMimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"]
+  });
+  throwIfError(created.error);
+}
+
+async function uploadProductImage(file) {
+  if (!file) throw new Error("Image file is required.");
+  await ensureImageBucket();
+
+  const extensionByMime = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif"
+  };
+  const extension = extensionByMime[file.mimetype];
+  if (!extension) throw new Error("Only JPG, PNG, WEBP, and GIF images are supported.");
+
+  const fileName = `products/${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${extension}`;
+  const { error } = await supabase.storage.from(imageBucket).upload(fileName, file.buffer, {
+    contentType: file.mimetype,
+    upsert: false
+  });
+  throwIfError(error);
+
+  const { data } = supabase.storage.from(imageBucket).getPublicUrl(fileName);
+  return { imageUrl: data.publicUrl };
 }
 
 async function getProducts(includeInactive = false) {
@@ -230,6 +310,9 @@ module.exports = {
   getDailySales,
   getOrders,
   getProducts,
+  getShopSettings,
   removeProduct,
+  updateShopSettings,
+  uploadProductImage,
   upsertProduct
 };

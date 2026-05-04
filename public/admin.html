@@ -3,61 +3,118 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mini Order Admin</title>
+    <title>Poop-pup Admin</title>
     <link rel="stylesheet" href="/admin/styles.css" />
   </head>
   <body>
     <main class="shell">
-      <section class="topbar">
+      <section class="masthead">
         <div>
           <p class="eyebrow">LINE Mini Order</p>
-          <h1>จัดการร้านค้า</h1>
+          <h1>Poop-pup Shop Admin</h1>
+          <p class="lead">จัดการสินค้า อัปโหลดรูป และติดตามยอดขายจาก LINE ได้ในหน้าเดียว</p>
         </div>
-        <div class="login">
-          <input id="password" type="password" placeholder="รหัสหลังบ้าน" />
-          <button id="savePassword">เข้าสู่ระบบ</button>
+        <div class="loginBox">
+          <label>
+            รหัสหลังบ้าน
+            <input id="password" type="password" placeholder="ADMIN_PASSWORD" />
+          </label>
+          <button id="savePassword" type="button">เข้าสู่ระบบ</button>
         </div>
       </section>
 
       <section class="metrics">
         <article>
-          <span>ยอดขายวันนี้</span>
+          <span>ยอดขายวันที่เลือก</span>
           <strong id="todayRevenue">฿0</strong>
         </article>
         <article>
-          <span>ออเดอร์วันนี้</span>
+          <span>ออเดอร์</span>
           <strong id="todayOrders">0</strong>
         </article>
         <article>
-          <span>สินค้าทั้งหมด</span>
+          <span>สินค้า</span>
           <strong id="productCount">0</strong>
         </article>
       </section>
 
-      <section class="grid">
-        <form id="productForm" class="panel">
-          <h2>เพิ่ม/แก้ไขสินค้า</h2>
+      <section class="panel settingsPanel">
+        <div class="panelHead">
+          <div>
+            <p class="eyebrow">Payment</p>
+            <h2>ตั้งค่าร้านและ PromptPay</h2>
+          </div>
+          <button id="saveSettings" type="button">บันทึกการตั้งค่า</button>
+        </div>
+        <div class="settingsGrid">
+          <div>
+            <label>ชื่อร้าน<input id="shopName" placeholder="Poop-pup shop" /></label>
+            <label>เลข PromptPay<input id="promptpayId" inputmode="numeric" placeholder="เช่น 0633272166" /></label>
+            <p class="hint">แก้เลข PromptPay ตรงนี้แล้ว QR ที่ส่งให้ลูกค้าใน LINE จะเปลี่ยนตามทันที</p>
+            <small id="settingsStatus"></small>
+          </div>
+          <div class="qrPreview">
+            <img id="promptpayPreview" alt="ตัวอย่าง QR PromptPay" />
+            <span>ตัวอย่าง QR ฿1</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form id="productForm" class="panel productEditor">
+          <div class="panelHead">
+            <div>
+              <p class="eyebrow">Catalog</p>
+              <h2>เพิ่ม/แก้ไขสินค้า</h2>
+            </div>
+            <button id="resetForm" type="button" class="ghost">ล้างฟอร์ม</button>
+          </div>
+
           <input id="productId" type="hidden" />
+
+          <div class="imageTools">
+            <div class="previewFrame">
+              <img id="imagePreview" alt="ตัวอย่างรูปสินค้า" />
+              <span id="previewEmpty">ยังไม่มีรูป</span>
+            </div>
+            <div class="uploadBox">
+              <label class="filePicker">
+                <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                เลือกรูปสินค้า
+              </label>
+              <p>รองรับ JPG, PNG, WEBP, GIF ไม่เกิน 5MB รูปจะถูกอัปโหลดเข้า Supabase Storage</p>
+              <small id="uploadStatus"></small>
+            </div>
+          </div>
+
           <label>ชื่อสินค้า<input id="name" required placeholder="เช่น ชาไทยเย็น" /></label>
-          <label>รายละเอียด<textarea id="description" rows="3" placeholder="คำอธิบายสั้น ๆ"></textarea></label>
-          <label>ราคา<input id="price" type="number" min="1" required placeholder="45" /></label>
-          <label>รูปสินค้า URL<input id="imageUrl" placeholder="https://..." /></label>
-          <label class="check"><input id="active" type="checkbox" checked /> เปิดขาย</label>
-          <button type="submit">บันทึกสินค้า</button>
+          <label>รายละเอียด<textarea id="description" rows="3" placeholder="คำอธิบายสั้น ๆ ที่จะแสดงใน LINE"></textarea></label>
+          <div class="twoCols">
+            <label>ราคา<input id="price" type="number" min="1" required placeholder="45" /></label>
+            <label class="check"><input id="active" type="checkbox" checked /> เปิดขายใน LINE</label>
+          </div>
+          <label>URL รูปสินค้า<input id="imageUrl" placeholder="อัปโหลดรูปแล้วระบบจะเติมให้อัตโนมัติ" /></label>
+          <button type="submit" class="primaryWide">บันทึกสินค้า</button>
         </form>
 
         <section class="panel">
           <div class="panelHead">
-            <h2>สินค้าในร้าน</h2>
-            <button id="resetForm" class="ghost">ล้างฟอร์ม</button>
+            <div>
+              <p class="eyebrow">Products</p>
+              <h2>สินค้าในร้าน</h2>
+            </div>
+            <button id="refresh" type="button" class="ghost">รีเฟรช</button>
           </div>
-          <div id="products" class="list"></div>
+          <div id="products" class="productGrid"></div>
         </section>
       </section>
 
-      <section class="panel">
+      <section class="panel ordersPanel">
         <div class="panelHead">
-          <h2>ออเดอร์ล่าสุด</h2>
+          <div>
+            <p class="eyebrow">Sales</p>
+            <h2>ออเดอร์ล่าสุด</h2>
+          </div>
           <input id="reportDate" type="date" />
         </div>
         <div id="orders" class="orders"></div>
@@ -65,15 +122,22 @@
     </main>
 
     <template id="productTemplate">
-      <article class="product">
+      <article class="productCard">
         <img alt="" />
-        <div>
-          <strong></strong>
-          <p></p>
-          <span></span>
+        <div class="productCardBody">
+          <div>
+            <strong></strong>
+            <p></p>
+          </div>
+          <div class="productMeta">
+            <span></span>
+            <small></small>
+          </div>
+          <div class="cardActions">
+            <button class="ghost edit" type="button">แก้ไข</button>
+            <button class="danger delete" type="button">ลบ</button>
+          </div>
         </div>
-        <button class="ghost edit">แก้ไข</button>
-        <button class="danger delete">ลบ</button>
       </article>
     </template>
 
