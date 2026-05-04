@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const line = require("@line/bot-sdk");
+const path = require("path");
 const QRCode = require("qrcode");
 const {
   addToCart,
@@ -37,6 +38,10 @@ app.get("/", (req, res) => {
 
 app.get("/health", (req, res) => {
   res.json({ ok: true, shopName });
+});
+
+app.get(["/admin", "/admin/"], (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "public", "admin.html"));
 });
 
 app.post("/webhook", line.middleware(lineConfig), async (req, res) => {
